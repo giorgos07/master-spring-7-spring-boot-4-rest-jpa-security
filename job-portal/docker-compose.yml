@@ -1,0 +1,11 @@
+services:
+  mysql:
+    image: mysql:latest
+    container_name: job-portal-mysql-server
+    environment:
+      MYSQL_DATABASE: job_portal_db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - ${USERPROFILE}/job-portal/mysql:/var/lib/mysql
