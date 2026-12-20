@@ -1,7 +1,6 @@
 package eu.quento.jobportal.controller;
 
-import eu.quento.jobportal.constants.ApiConstants;
-import eu.quento.jobportal.http.ValidationProblemDetails;
+import eu.quento.jobportal.http.ValidationProblemDetail;
 import eu.quento.jobportal.model.request.CreateContactRequestDto;
 import eu.quento.jobportal.service.abstraction.IContactService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,15 +41,11 @@ public class ContactController {
             tags = {"Contacts"}
     )
     @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "201",
-                    description = "Created",
-                    content = {@Content(mediaType = ApiConstants.VERSION_CONTENT_TYPE_HEADER, schema = @Schema())}
-            ),
+            @ApiResponse(responseCode = "201", description = "Created"),
             @ApiResponse(
                     responseCode = "400",
                     description = "Bad Request",
-                    content = {@Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetails.class))}
+                    content = {@Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ValidationProblemDetail.class))}
             )
     })
     public ResponseEntity<Void> createContact(@RequestBody @Valid CreateContactRequestDto request) {

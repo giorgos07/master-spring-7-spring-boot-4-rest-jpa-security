@@ -1,6 +1,6 @@
 package eu.quento.jobportal.web.servlet.mvc.annotation;
 
-import eu.quento.jobportal.http.ValidationProblemDetails;
+import eu.quento.jobportal.http.ValidationProblemDetail;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -66,7 +66,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                         Collectors.mapping(FieldError::getDefaultMessage, Collectors.toList()))
                 );
 
-        var validationProblem = ValidationProblemDetails.fromProblemDetail(ex.getBody(), errors);
+        var validationProblem = ValidationProblemDetail.fromProblemDetail(ex.getBody(), errors);
         return handleExceptionInternal(ex, validationProblem, headers, status, request);
     }
 

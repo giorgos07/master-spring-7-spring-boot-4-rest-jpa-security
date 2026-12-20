@@ -5,9 +5,11 @@ import eu.quento.jobportal.model.response.CompanyResponseDto;
 import eu.quento.jobportal.model.response.JobsResponseDto;
 import eu.quento.jobportal.service.abstraction.ICompanyService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +20,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 import java.util.Optional;
@@ -47,8 +48,8 @@ public class CompanyController {
             responseCode = "200",
             description = "OK",
             content = {
-                    @Content(mediaType = ApiConstants.VERSION_CONTENT_TYPE_HEADER, schema = @Schema(implementation = CompanyResponseDto.class)),
-                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = CompanyResponseDto.class)),
+                    @Content(mediaType = ApiConstants.VERSION_CONTENT_TYPE_HEADER, array = @ArraySchema(schema = @Schema(implementation = CompanyResponseDto.class))),
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = CompanyResponseDto.class))),
             }
     )
     public ResponseEntity<List<CompanyResponseDto>> getCompaniesList() {
@@ -57,13 +58,34 @@ public class CompanyController {
     }
 
     @GetMapping("{companyId}/jobs")
+    @Operation(
+            summary = "Get Companies Active Jobs List",
+            description = "Retrieves a list of all the active jobs posted by the specified company.",
+            tags = {"Companies"}
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "OK",
+                    content = {
+                            @Content(mediaType = ApiConstants.VERSION_CONTENT_TYPE_HEADER, array = @ArraySchema(schema = @Schema(implementation = JobsResponseDto.class))),
+                            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, array = @ArraySchema(schema = @Schema(implementation = JobsResponseDto.class)))
+                    }
+            ),
+            @ApiResponse(responseCode = "204", description = "No Content"),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Not Found",
+                    content = {@Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))}
+            )
+    })
     public ResponseEntity<List<JobsResponseDto>> getCompanyJobsList(
             @PathVariable long companyId,
             HttpServletRequest request) {
 
         Optional<Pair<CompanyResponseDto, List<JobsResponseDto>>> result = companyService.getCompanyJobsList(companyId);
 
-        if(result.isEmpty()) {
+        if (result.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No resource found at path " + request.getRequestURI());
         }
 

@@ -5,6 +5,7 @@ import eu.quento.jobportal.data.entity.Job;
 import eu.quento.jobportal.model.response.CompanyResponseDto;
 import eu.quento.jobportal.model.response.JobsResponseDto;
 import eu.quento.jobportal.repository.CompanyRepository;
+import eu.quento.jobportal.repository.JobRepository;
 import eu.quento.jobportal.service.abstraction.ICompanyService;
 import lombok.RequiredArgsConstructor;
 import org.javatuples.Pair;
@@ -18,7 +19,10 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CompanyService implements ICompanyService {
 
+    private static final String ACTIVE_STATUS = "Active";
+
     private final CompanyRepository companyRepository;
+    private final JobRepository jobRepository;
 
     @Override
     public List<CompanyResponseDto> getCompaniesList() {
@@ -32,7 +36,7 @@ public class CompanyService implements ICompanyService {
 
     @Override
     public Optional<Pair<CompanyResponseDto, List<JobsResponseDto>>> getCompanyJobsList(Long companyId) {
-        Optional<Company> company = companyRepository.findWithJobsById(companyId);
+        Optional<Company> company = companyRepository.findById(companyId);
 
         if (company.isEmpty()) {
             return Optional.empty();
@@ -40,9 +44,8 @@ public class CompanyService implements ICompanyService {
 
         CompanyResponseDto companyResponseDto = toCompanyResponseDto(company.get());
 
-        List<JobsResponseDto> jobsResponseDtoList = company
-                .get()
-                .getJobs()
+        List<JobsResponseDto> jobsResponseDtoList = jobRepository
+                .findByCompanyIdAndStatus(companyId, ACTIVE_STATUS)
                 .stream()
                 .map(this::toJobsResponseDto)
                 .toList();
@@ -53,10 +56,13 @@ public class CompanyService implements ICompanyService {
     private CompanyResponseDto toCompanyResponseDto(@NonNull Company company) {
         return new CompanyResponseDto(company.getId(), company.getName(), company.getLogo(), company.getIndustry(), company.getSize(),
                 company.getRating(), company.getLocations(), company.getFounded(), company.getDescription(), company.getNoOfEmployees(),
-                company.getWebsite(), company.getCreatedAt());
+                company.getWebsite());
     }
 
     private JobsResponseDto toJobsResponseDto(@NonNull Job job) {
-        return new JobsResponseDto();
+        return new JobsResponseDto(job.getId(), job.getTitle(), job.getLocation(), job.getWorkType(), job.getJobType(), job.getCategory(),
+                job.getExperienceLevel(), job.getSalaryMin(), job.getSalaryMax(), job.getSalaryCurrency(), job.getSalaryPeriod(), job.getDescription(),
+                job.getRequirements(), job.getBenefits(), job.getPostedDate(), job.getApplicationDeadline(), job.getApplicationsCount(),
+                job.getFeatured(), job.getUrgent(), job.getRemote(), job.getStatus());
     }
 }
